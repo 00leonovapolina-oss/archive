@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архив</title>
+<meta name="claude:search" content="Личный минималистичный архив коллекций. На первом экране две кнопки: карты и стекло. В разделе карт рубашки колод ровными рядами лежат на светлом тёплом сером листе, по нажатию колода раскладывается как на столе. Пастельные vaporwave-акценты, квадратный шрифт, почти без слов.">
+
+<!-- Подключаем шрифт из Google Fonts. Чтобы сменить шрифт, замените здесь название (Tektur) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@500&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   ЧАСТЬ 1. ВНЕШНИЙ ВИД (цвета, размеры, шрифт)
+   ========================================================= */
+
+/* --- Главные настройки: их удобнее всего менять --- */
+:root{
+  color-scheme:light dark;
+  /* light-dark(светлая тема, тёмная тема) */
+  --bg:  light-dark(#ebe6e0, #2a2725);  /* фон всего сайта */
+  --ink: light-dark(#2b2730, #ece6de);  /* цвет букв и рамок */
+
+  --pink:#ff9ad5;   /* тень кнопки КАРТЫ */
+  --cyan:#8ee8e4;   /* тень кнопки СТЕКЛО */
+
+  --font:"Tektur", system-ui, sans-serif;  /* шрифт */
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* --- Общее --- */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
+
+/* Каждый «экран» сайта — это .view. Показывается только тот, у которого есть .on */
+.view{display:none;min-height:100vh;min-height:100dvh}
+.view.on{display:block}
+
+/* --- Первый экран с кнопками --- */
+#home.on{display:grid;place-content:center}
+.menu{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px}
+.menu button{
+  font-size:clamp(22px,4vw,34px);   /* размер букв: от 22 до 34 пикселей, в зависимости от экрана */
+  letter-spacing:.06em;             /* расстояние между буквами */
+  padding:18px 36px;                /* отступ внутри кнопки: сверху-снизу, слева-справа */
+  border:2px solid var(--ink);      /* рамка: толщина, вид, цвет */
+  background:var(--bg);
+  box-shadow:6px 6px 0 var(--c);    /* цветная тень: сдвиг вправо, вниз, размытие, цвет */
+  transition:transform .15s,box-shadow .15s;
+}
+.menu button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--c)}  /* при наведении */
+.menu button:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--c)}   /* при нажатии */
+
+/* --- Лист с рубашками (и с бокалами) --- */
+.sheet{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(120px,40vw),1fr)); /* ширина рубашки: не меньше 120px */
+  gap:clamp(24px,4vw,48px);        /* промежуток между рубашками */
+  padding:clamp(28px,6vw,72px);    /* отступ от краёв экрана */
+  max-width:1240px;margin:0 auto;
+}
+
+/* --- Стол с картами одной колоды --- */
+.table{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(84px,26vw),1fr)); /* ширина карты: не меньше 84px */
+  gap:clamp(10px,2vw,20px);        /* промежуток между картами */
+  padding:clamp(24px,5vw,60px);
+  max-width:1240px;margin:0 auto;
+}
+
+/* --- Сами карты --- */
+.sheet button,.table button{aspect-ratio:2/3.06;transition:transform .2s}  /* 5/7 — пропорции карты */
+.sheet button:hover,.table button:hover{transform:translateY(-4px)}     /* при наведении карта чуть приподнимается */
+.sheet img,.table img{
+  width:100%;height:100%;display:block;object-fit:contain;
+  border-radius:6px;                        /* скругление углов карты */
+  filter:drop-shadow(0 4px 6px rgb(0 0 0/.18)); /* тень под картой */
+}
+
+/* --- Увеличенная карта --- */
+#zoom{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 85%,transparent);z-index:10;cursor:zoom-out}
+#zoom.on{display:grid}
+#zoom img{height:min(85vh,140vw);max-width:94vw;object-fit:contain;filter:drop-shadow(0 16px 30px rgb(0 0 0/.3))}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     ЧАСТЬ 2. ЧТО ЕСТЬ НА СТРАНИЦЕ (экраны и кнопки)
+     ========================================================= -->
+
+<!-- Первый экран. Новая кнопка = ещё одна такая строчка -->
+<section id="home" class="view">
+  <div class="menu">
+    <button data-go="cards" style="--c:var(--pink)">КАРТЫ</button>
+    <button data-go="glass" style="--c:var(--cyan)">СТЕКЛО</button>
+  </div>
+</section>
+
+<!-- Остальные экраны пустые: их заполняет программа ниже -->
+<section id="cards" class="view"><div class="sheet" id="backs"></div></section>
+<section id="deck"  class="view"><div class="table" id="faces"></div></section>
+<section id="glass" class="view"><div class="sheet" id="glasses"></div></section>
+
+<div id="zoom"><img alt=""></div>
+
+<script>
+/* =========================================================
+   ЧАСТЬ 3. ПОВЕДЕНИЕ (что происходит при нажатиях)
+   Здесь обычно ничего менять не нужно.
+   ========================================================= */
+{
+/* --- Коллекция ---
+   Сейчас все картинки — нарисованные заглушки.
+   Когда появятся сканы, здесь будет список вида:
+   колода 1: рубашка "img/deck-01/back.jpg", карты "img/deck-01/01.jpg" ... */
+/* Отсканированные колоды. Новая колода = новая строчка:
+   folder — папка с картинками внутри img/, cards — сколько в ней карт.
+   В папке лежат back.webp (рубашка) и 01.webp, 02.webp ... (карты по порядку) */
+const COLLECTION = [
+  { folder: 'deck-01', cards: 11 },
+];
+const DECKS = 30;   // сколько всего рубашек на листе (пустые места — заглушки)
+const CARDS = 54;   // сколько карт в колоде-заглушке
+const pal = ['#ff9ad5','#8ee8e4','#b8a4ff','#ffc6a8','#9fd3ff','#f7e08a']; // цвета заглушек
+
+const svg = s => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350">${s}</svg>`);
+
+/* Рисует рубашку-заглушку номер i */
+function back(i){
+  const a = pal[i % 6], b = pal[(i + 1 + i % 4) % 6], k = i % 5;
+  let p = '';
+  if (k === 0) for (let y = 30; y < 330; y += 24) p += `<line x1="20" x2="230" y1="${y}" y2="${y}" stroke="${b}" stroke-width="6"/>`;
+  if (k === 1) p = `<circle cx="125" cy="175" r="80" fill="${b}"/>` + [0,1,2,3].map(j => `<rect x="40" y="${185 + j*18}" width="170" height="${4 + j*2}" fill="${a}"/>`).join('');
+  if (k === 2) for (let y = 40; y < 330; y += 40) for (let x = 40; x < 230; x += 40) p += `<rect x="${x-10}" y="${y-10}" width="20" height="20" transform="rotate(45 ${x} ${y})" fill="${b}"/>`;
+  if (k === 3) for (let r = 110; r > 0; r -= 18) p += `<circle cx="125" cy="175" r="${r}" fill="none" stroke="${b}" stroke-width="7"/>`;
+  if (k === 4) for (let x = -350; x < 250; x += 28) p += `<line x1="${x}" y1="0" x2="${x+350}" y2="350" stroke="${b}" stroke-width="9"/>`;
+  return svg(`<rect width="250" height="350" rx="14" fill="${a}"/><rect x="14" y="14" width="222" height="322" rx="8" fill="none" stroke="#fff" stroke-width="4"/><clipPath id="c"><rect x="20" y="20" width="210" height="310" rx="6"/></clipPath><g clip-path="url(#c)">${p}</g>`);
+}
+
+/* Рисует карту-заглушку: колода d, карта i */
+function face(d, i){
+  const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const suits = ['♠︎','♥︎','♦︎','♣︎'];
+  const tint = pal[d % 6];
+  if (i >= 52) return svg(`<rect width="250" height="350" rx="14" fill="#fbf8f4"/><rect x="40" y="60" width="170" height="230" rx="8" fill="${tint}"/><text x="125" y="195" font-size="54" text-anchor="middle" font-family="sans-serif" fill="#2b2730">★</text>`);
+  const s = suits[Math.floor(i / 13)], r = ranks[i % 13], col = (i >= 13 && i < 39) ? '#d6457f' : '#2b2730';
+  return svg(`<rect width="250" height="350" rx="14" fill="#fbf8f4"/><rect x="10" y="10" width="230" height="330" rx="9" fill="none" stroke="${tint}" stroke-width="5"/><g fill="${col}" font-family="sans-serif"><text x="26" y="56" font-size="34">${r}</text><text x="28" y="90" font-size="28">${s}</text><text x="125" y="205" font-size="96" text-anchor="middle">${s}</text></g>`);
+}
+
+/* Рисует бокал-заглушку */
+function glassPic(i){
+  const c = pal[(i + 1) % 6];
+  const shapes = [
+    `<path d="M70 60 L180 60 L150 180 Q125 200 100 180 Z" /><line x1="125" y1="195" x2="125" y2="290"/><line x1="85" y1="290" x2="165" y2="290"/>`,
+    `<path d="M80 50 L170 50 L160 290 L90 290 Z"/>`,
+    `<path d="M65 80 Q125 40 185 80 Q190 160 125 170 Q60 160 65 80 Z"/><line x1="125" y1="170" x2="125" y2="290"/><line x1="85" y1="290" x2="165" y2="290"/>`,
+    `<path d="M95 40 L155 40 L150 220 Q125 235 100 220 Z"/><line x1="125" y1="228" x2="125" y2="290"/><line x1="95" y1="290" x2="155" y2="290"/>`
+  ];
+  return svg(`<g fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="5" stroke-linejoin="round">${shapes[i % 4]}</g>`);
+}
+
+const $ = id => document.getElementById(id);
+
+/* Раскладываем рубашки на листе */
+$('backs').innerHTML = Array.from({length: DECKS}, (_, i) =>
+  `<button data-deck="${i + 1}" aria-label="Колода ${i + 1}"><img src="${COLLECTION[i] ? `img/${COLLECTION[i].folder}/back.webp` : back(i)}" alt=""></button>`
+).join('');
+
+/* Раскладываем бокалы */
+$('glasses').innerHTML = Array.from({length: 12}, (_, i) =>
+  `<button><img src="${glassPic(i)}" alt="" style="filter:none"></button>`
+).join('');
+
+/* Раскладываем карты одной колоды на столе */
+function showDeck(d){
+  const real = COLLECTION[d];
+  const nn = i => String(i + 1).padStart(2, '0');   // 0 → "01"
+  $('faces').innerHTML = Array.from({length: real ? real.cards : CARDS}, (_, i) =>
+    `<button><img src="${real ? `img/${real.folder}/${nn(i)}.webp` : face(d, i)}" alt=""></button>`
+  ).join('');
+}
+
+/* Какой экран показать. Решается по концу адреса: #cards, #glass, #deck-5 или ничего */
+function route(){
+  const h = location.hash.slice(1);
+  let v = 'home';
+  if (h === 'cards' || h === 'glass') v = h;
+  const m = h.match(/^deck-(\d+)$/);
+  if (m && +m[1] >= 1 && +m[1] <= DECKS) { v = 'deck'; showDeck(+m[1] - 1); }
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  scrollTo(0, 0);
+}
+const go = h => { location.hash = h; };
+
+/* Шаг назад: закрыть увеличенную карту → из колоды на лист → с листа на первый экран */
+const up = () => {
+  const h = location.hash.slice(1);
+  if ($('zoom').classList.contains('on')) return $('zoom').classList.remove('on');
+  if (h.startsWith('deck-')) go('cards'); else if (h) go('');
+};
+
+/* Что делать при клике */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (e.target.closest('#zoom')) return $('zoom').classList.remove('on');  // клик по увеличенной карте — закрыть
+  if (!b) { if (e.target.closest('.view')) up(); return; }                 // клик по пустому фону — назад
+  if (b.dataset.go) go(b.dataset.go);                                       // кнопка на первом экране
+  else if (b.dataset.deck) go('deck-' + b.dataset.deck);                    // рубашка — открыть колоду
+  else if (b.closest('#faces')) {                                           // карта — увеличить
+    $('zoom').querySelector('img').src = b.querySelector('img').src;
+    $('zoom').classList.add('on');
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') up(); });  // Esc — назад
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
