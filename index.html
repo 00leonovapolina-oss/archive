@@ -63,6 +63,7 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
   grid-template-columns:repeat(auto-fill,minmax(min(120px,40vw),1fr)); /* ширина рубашки: не меньше 120px */
   gap:clamp(24px,4vw,48px);        /* промежуток между рубашками */
   padding:clamp(28px,6vw,72px);    /* отступ от краёв экрана */
+  padding-top:max(88px,6vw);       /* сверху больше — место для стрелки */
   max-width:1240px;margin:0 auto;
 }
 
@@ -72,6 +73,7 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
   grid-template-columns:repeat(auto-fill,minmax(min(84px,26vw),1fr)); /* ширина карты: не меньше 84px */
   gap:clamp(10px,2vw,20px);        /* промежуток между картами */
   padding:clamp(24px,5vw,60px);
+  padding-top:max(88px,5vw);       /* сверху больше — место для стрелки */
   max-width:1240px;margin:0 auto;
 }
 
@@ -88,6 +90,18 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
 #zoom{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 85%,transparent);z-index:10;cursor:zoom-out}
 #zoom.on{display:grid}
 #zoom img{height:min(85vh,140vw);max-width:94vw;object-fit:contain;filter:drop-shadow(0 16px 30px rgb(0 0 0/.3))}
+
+/* --- Стрелка «назад» в левом верхнем углу --- */
+#back{
+  position:fixed;top:16px;left:16px;z-index:5;
+  width:48px;height:48px;display:none;place-items:center;
+  border:2px solid var(--ink);background:var(--bg);   /* рамка; убрать — поставить border:0 */
+  box-shadow:4px 4px 0 var(--pink);                    /* цветная тень, как у кнопок */
+  transition:transform .15s;
+}
+#back.on{display:grid}
+#back:hover{transform:translate(-2px,-2px)}
+#back svg{width:24px;height:24px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -110,6 +124,9 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
 <section id="cards" class="view"><div class="sheet" id="backs"></div></section>
 <section id="deck"  class="view"><div class="table" id="faces"></div></section>
 <section id="glass" class="view"><div class="sheet" id="glasses"></div></section>
+
+<!-- Стрелка назад: видна везде, кроме первого экрана -->
+<button id="back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
 
 <div id="zoom"><img alt=""></div>
 
@@ -198,6 +215,7 @@ function route(){
   const m = h.match(/^deck-(\d+)$/);
   if (m && +m[1] >= 1 && +m[1] <= DECKS) { v = 'deck'; showDeck(+m[1] - 1); }
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  $('back').classList.toggle('on', v !== 'home');
   scrollTo(0, 0);
 }
 const go = h => { location.hash = h; };
@@ -214,7 +232,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (e.target.closest('#zoom')) return $('zoom').classList.remove('on');  // клик по увеличенной карте — закрыть
   if (!b) { if (e.target.closest('.view')) up(); return; }                 // клик по пустому фону — назад
-  if (b.dataset.go) go(b.dataset.go);                                       // кнопка на первом экране
+  if (b.id === 'back') up();                                                // стрелка — назад
+  else if (b.dataset.go) go(b.dataset.go);                                       // кнопка на первом экране
   else if (b.dataset.deck) go('deck-' + b.dataset.deck);                    // рубашка — открыть колоду
   else if (b.closest('#faces')) {                                           // карта — увеличить
     $('zoom').querySelector('img').src = b.querySelector('img').src;
