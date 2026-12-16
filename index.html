@@ -142,9 +142,10 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
    колода 1: рубашка "img/deck-01/back.jpg", карты "img/deck-01/01.jpg" ... */
 /* Отсканированные колоды. Новая колода = новая строчка:
    folder — папка с картинками внутри img/, cards — сколько в ней карт.
-   В папке лежат back.webp (рубашка) и 01.webp, 02.webp ... (карты по порядку) */
+   В папке лежат back.webp (рубашка), 01.webp, 02.webp ... (карты по порядку)
+   и 01-big.webp, 02-big.webp ... (они же в большом размере, для увеличения) */
 const COLLECTION = [
-  { folder: 'deck-01', cards: 11 },
+  { folder: 'deck-01', cards: 13 },
 ];
 const DECKS = 30;   // сколько всего рубашек на листе (пустые места — заглушки)
 const CARDS = 54;   // сколько карт в колоде-заглушке
@@ -203,7 +204,9 @@ function showDeck(d){
   const real = COLLECTION[d];
   const nn = i => String(i + 1).padStart(2, '0');   // 0 → "01"
   $('faces').innerHTML = Array.from({length: real ? real.cards : CARDS}, (_, i) =>
-    `<button><img src="${real ? `img/${real.folder}/${nn(i)}.webp` : face(d, i)}" alt=""></button>`
+    real
+      ? `<button data-big="img/${real.folder}/${nn(i)}-big.webp"><img src="img/${real.folder}/${nn(i)}.webp" alt="" loading="lazy"></button>`
+      : `<button><img src="${face(d, i)}" alt=""></button>`
   ).join('');
 }
 
@@ -236,7 +239,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.go) go(b.dataset.go);                                       // кнопка на первом экране
   else if (b.dataset.deck) go('deck-' + b.dataset.deck);                    // рубашка — открыть колоду
   else if (b.closest('#faces')) {                                           // карта — увеличить
-    $('zoom').querySelector('img').src = b.querySelector('img').src;
+    $('zoom').querySelector('img').src = b.dataset.big || b.querySelector('img').src;  // большая версия, если есть
     $('zoom').classList.add('on');
   }
 });
