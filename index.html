@@ -140,12 +140,19 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
    Сейчас все картинки — нарисованные заглушки.
    Когда появятся сканы, здесь будет список вида:
    колода 1: рубашка "img/deck-01/back.jpg", карты "img/deck-01/01.jpg" ... */
-/* Отсканированные колоды. Новая колода = новая строчка:
-   folder — папка с картинками внутри img/, cards — сколько в ней карт.
-   В папке лежат back.webp (рубашка), 01.webp, 02.webp ... (карты по порядку)
-   и 01-big.webp, 02-big.webp ... (они же в большом размере, для увеличения) */
+/* Отсканированные колоды. Новая колода = новая строчка.
+   folder — папка с картинками внутри img/
+   cards  — какие карты лежат на столе и в каком порядке.
+   В папке: rubashka.webp, а для каждой карты имя.webp (маленькая)
+   и имя-big.webp (большая, для увеличения), например dama-kresti.webp
+
+   Имена карт: tuz, 2 … 10, valet, dama, korol + pik, chervi, bubny, kresti */
+const RANKS = ['tuz','2','3','4','5','6','7','8','9','10','valet','dama','korol'];
+const SUITS = ['pik','chervi','bubny','kresti'];
+const FULL_DECK = SUITS.flatMap(s => RANKS.map(r => `${r}-${s}`));  // 52 карты по порядку
+
 const COLLECTION = [
-  { folder: 'deck-01', cards: 13 },
+  { folder: 'deck-01', cards: [...FULL_DECK, 'dzhoker-1', 'dzhoker-2', 'dop-karta'] },
 ];
 const DECKS = 30;   // сколько всего рубашек на листе (пустые места — заглушки)
 const CARDS = 54;   // сколько карт в колоде-заглушке
@@ -191,7 +198,7 @@ const $ = id => document.getElementById(id);
 
 /* Раскладываем рубашки на листе */
 $('backs').innerHTML = Array.from({length: DECKS}, (_, i) =>
-  `<button data-deck="${i + 1}" aria-label="Колода ${i + 1}"><img src="${COLLECTION[i] ? `img/${COLLECTION[i].folder}/back.webp` : back(i)}" alt=""></button>`
+  `<button data-deck="${i + 1}" aria-label="Колода ${i + 1}"><img src="${COLLECTION[i] ? `img/${COLLECTION[i].folder}/rubashka.webp` : back(i)}" alt=""></button>`
 ).join('');
 
 /* Раскладываем бокалы */
@@ -202,12 +209,11 @@ $('glasses').innerHTML = Array.from({length: 12}, (_, i) =>
 /* Раскладываем карты одной колоды на столе */
 function showDeck(d){
   const real = COLLECTION[d];
-  const nn = i => String(i + 1).padStart(2, '0');   // 0 → "01"
-  $('faces').innerHTML = Array.from({length: real ? real.cards : CARDS}, (_, i) =>
-    real
-      ? `<button data-big="img/${real.folder}/${nn(i)}-big.webp"><img src="img/${real.folder}/${nn(i)}.webp" alt="" loading="lazy"></button>`
-      : `<button><img src="${face(d, i)}" alt=""></button>`
-  ).join('');
+  $('faces').innerHTML = real
+    ? real.cards.map(n =>
+        `<button data-big="img/${real.folder}/${n}-big.webp"><img src="img/${real.folder}/${n}.webp" alt="" loading="lazy"></button>`
+      ).join('')
+    : Array.from({length: CARDS}, (_, i) => `<button><img src="${face(d, i)}" alt=""></button>`).join('');
 }
 
 /* Какой экран показать. Решается по концу адреса: #cards, #glass, #deck-5 или ничего */
