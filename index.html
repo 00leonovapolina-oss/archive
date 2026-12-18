@@ -150,9 +150,13 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
 const RANKS = ['tuz','2','3','4','5','6','7','8','9','10','valet','dama','korol'];
 const SUITS = ['pik','chervi','bubny','kresti'];
 const FULL_DECK = SUITS.flatMap(s => RANKS.map(r => `${r}-${s}`));  // 52 карты по порядку
+// только карты с этими значениями, во всех мастях, по порядку: only('tuz', 'korol')
+const only = (...ranks) => FULL_DECK.filter(n => ranks.includes(n.split('-')[0]));
 
 const COLLECTION = [
   { folder: 'deck-01', cards: [...FULL_DECK, 'dzhoker-1', 'dzhoker-2', 'dop-karta'] },
+  // старая колода, остались не все карты: тузы, шестёрки, десятки и картинки
+  { folder: 'deck-02', cards: only('tuz', '6', '10', 'valet', 'dama', 'korol') },
 ];
 const DECKS = 30;   // сколько всего рубашек на листе (пустые места — заглушки)
 const CARDS = 54;   // сколько карт в колоде-заглушке

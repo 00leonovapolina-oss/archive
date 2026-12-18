@@ -1,0 +1,27 @@
+# Колода 2 — старая русская «Атласная», неполная (24 карты).
+# s1 = Скан_20261218.jpg, s2 = (2), s3 = (3), s4 = (4) из папки «№2 (старая колода)»
+cut/s4_1.png  rubashka       left
+cut/s1_2.png  tuz-pik        none
+cut/s3_8.png  6-pik          left
+cut/s3_3.png  10-pik         none
+cut/s2_6.png  valet-pik      none
+cut/s2_4.png  dama-pik       none
+cut/s1_8.png  korol-pik      none
+cut/s1_1.png  tuz-chervi     none
+cut/s3_5.png  6-chervi       none
+cut/s3_1.png  10-chervi      none
+cut/s2_7.png  valet-chervi   left
+cut/s2_2.png  dama-chervi    none
+cut/s1_6.png  korol-chervi   none
+cut/s1_3.png  tuz-bubny      none
+cut/s3_7.png  6-bubny        left
+cut/s3_2.png  10-bubny       none
+cut/s2_8.png  valet-bubny    left
+cut/s2_3.png  dama-bubny     none
+cut/s1_7.png  korol-bubny    none
+cut/s1_4.png  tuz-kresti     left
+cut/s3_6.png  6-kresti       none
+cut/s3_4.png  10-kresti      none
+cut/s2_5.png  valet-kresti   none
+cut/s2_1.png  dama-kresti    none
+cut/s1_5.png  korol-kresti   left
